@@ -63,14 +63,14 @@ start.onclick = async () => {
   start.disabled = true;
   status.textContent = "正在加载三维模型…";
   try {
-    const { mount } = await import("./model.js");
+    const { mount } = await import("./model.js?v=scenes");
     await mount(document.querySelector("#viewer"), message => {status.textContent = message;});
     document.querySelector("#model-start").hidden = true;
     document.querySelector("#model-tools").hidden = false;
+    document.querySelector("#view-picker").hidden = false;
   } catch (error) {
     console.error(error);
     status.textContent = "三维模型加载失败。请确认浏览器支持 WebGL，或稍后重试。";
     start.disabled = false;
   }
 };
-

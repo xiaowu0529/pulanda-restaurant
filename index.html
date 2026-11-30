@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#211a15">
 <title>普蘭达 · 德国餐厅｜空间方案</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=scenes">
 </head>
 <body>
 <header class="top"><a class="brand" href="#">普蘭达 <span>德国餐厅</span></a><nav aria-label="主导航"><a href="#gallery">效果图</a><a href="#plans">平面图</a><a href="#model">三维模型</a></nav></header>
@@ -16,12 +16,11 @@
 <section class="hero" aria-labelledby="title"><img src="page-07.jpg" alt="普蘭达德国餐厅正门效果图" fetchpriority="high"><div class="intro"><p>空间设计方案</p><h1 id="title">普蘭达<span>德国餐厅</span></h1><a class="cta" href="#gallery">浏览效果图</a><a class="secondary" href="#model">查看三维模型</a></div></section>
 <section class="section" id="gallery"><div class="heading"><h2>效果图</h2><div class="filters" aria-label="筛选效果图"><button data-filter="all" aria-pressed="true">全部</button><button data-filter="outside" aria-pressed="false">门头与外摆</button><button data-filter="inside" aria-pressed="false">室内</button></div></div><div class="gallery" id="render-list"></div></section>
 <section class="section" id="plans"><div class="heading"><h2>平面图</h2><a class="outline" href="design.pdf" target="_blank" rel="noopener">打开完整 PDF</a></div><div class="gallery plans" id="plan-list"></div></section>
-<section class="section" id="model"><div class="heading"><h2>三维模型</h2></div><div id="viewer" class="viewer"><img class="poster" src="page-08.jpg" loading="lazy" alt=""><div id="model-start" class="model-start"><button id="start" class="cta" type="button">进入三维浏览</button><p id="model-message" role="status"></p></div><div id="model-tools" class="model-tools" hidden><button id="reset" type="button">复位视角</button><button id="top-view" type="button">俯视</button><button id="scope" type="button">全场模型</button><button id="full" type="button">全屏</button></div></div><p id="model-help" class="help">拖动旋转，滚轮缩放，右键拖动平移。手机上可双指缩放和平移。</p></section>
+<section class="section" id="model"><div class="heading"><h2>三维模型</h2></div><div id="viewer" class="viewer"><img class="poster" src="page-08.jpg" loading="lazy" alt=""><div id="model-start" class="model-start"><button id="start" class="cta" type="button">进入三维浏览</button><p id="model-message" role="status"></p></div><label id="view-picker" class="view-picker" hidden><span>场景视角</span><select id="saved-view"></select></label><div id="model-tools" class="model-tools" hidden><button id="reset" type="button">复位视角</button><button id="top-view" type="button">俯视</button><button id="scope" type="button">全场模型</button><button id="full" type="button">全屏</button></div></div><p id="model-help" class="help">拖动旋转，滚轮缩放，右键拖动平移。手机上可双指缩放和平移。</p></section>
 </main>
 <footer><span>普蘭达 · 德国餐厅</span><a href="design.pdf" target="_blank" rel="noopener">完整方案 PDF</a></footer>
 <dialog id="lightbox" aria-label="查看方案大图"><div class="lightbar"><span id="caption"></span><div><button id="zoom" type="button" aria-pressed="false">放大</button><button id="close" type="button">关闭</button></div></div><div id="stage"><img id="large" alt=""></div><div class="lightbar controls"><button id="prev" type="button">上一张</button><span id="counter" aria-live="polite"></span><button id="next" type="button">下一张</button></div></dialog>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=scenes"></script>
 </body>
 </html>
-
 
