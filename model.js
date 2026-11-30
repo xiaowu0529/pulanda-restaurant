@@ -99,10 +99,26 @@ function buildModel(spec, chunks, renderer) {
   return {model:mesh,parts};
 }
 
+function buildSectionFills(spec) {
+  const material = new THREE.MeshBasicMaterial({
+    color:0x000000, side:THREE.DoubleSide, toneMapped:false
+  });
+  return new Map(Object.entries(spec).map(([index,vertices]) => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+    const mesh = new THREE.Mesh(geometry,material);
+    mesh.visible = false;
+    return [Number(index),mesh];
+  }));
+}
+
 export async function mount(viewport, progress) {
   const renderer = new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
   try {
-    const manifest = await (await request("manifest.json")).json();
+    const [manifest, sectionGeometry] = await Promise.all([
+      request("manifest.json").then(response => response.json()),
+      request("section-fills.json?v=black-cut").then(response => response.json())
+    ]);
     let loaded = 0;
     const chunks = await Promise.all(Array.from({length:manifest.chunks},async (_,index) => {
       const file = "geometry-" + String(index).padStart(2,"0") + ".bin";
@@ -121,6 +137,11 @@ export async function mount(viewport, progress) {
     scene.add(model);
     const box = new THREE.Box3().setFromObject(model);
     if (box.isEmpty()) throw new Error("Empty model");
+    const sectionFills = buildSectionFills(sectionGeometry);
+    sectionFills.forEach(mesh => scene.add(mesh));
+    const showSectionFill = index => {
+      sectionFills.forEach((mesh,sceneIndex) => { mesh.visible = sceneIndex === index; });
+    };
     const center = toWeb([425,675,80]);
     const overviewCenter = box.getCenter(new THREE.Vector3());
     const ceilingCut = new THREE.Plane(new THREE.Vector3(0,-1,0),112);
@@ -159,7 +180,7 @@ export async function mount(viewport, progress) {
     }
     function showView(index) {
       const view = views[index];
-      currentView = index;
+      currentView = index; showSectionFill(index);
       overview = false;
       select.value = String(index);
       scope.textContent = "全场模型";
@@ -178,7 +199,7 @@ export async function mount(viewport, progress) {
       draw();
     }
     function frame(top) {
-      currentView = -1;
+      currentView = -1; showSectionFill(-1);
       select.value = "";
       showParts();
       renderer.clippingPlanes = top && !overview ? [ceilingCut] : [];
@@ -236,4 +257,5 @@ export async function mount(viewport, progress) {
     throw error;
   }
 }
+
 

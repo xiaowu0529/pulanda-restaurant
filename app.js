@@ -63,7 +63,7 @@ start.onclick = async () => {
   start.disabled = true;
   status.textContent = "正在加载三维模型…";
   try {
-    const { mount } = await import("./model.js?v=scenes");
+    const { mount } = await import("./model.js?v=black-cut");
     await mount(document.querySelector("#viewer"), message => {status.textContent = message;});
     document.querySelector("#model-start").hidden = true;
     document.querySelector("#model-tools").hidden = false;
@@ -74,3 +74,4 @@ start.onclick = async () => {
     start.disabled = false;
   }
 };
+
