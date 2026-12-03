@@ -1,27 +1,78 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="普蘭达德国餐厅设计方案。浏览空间效果图、平面图和互动三维模型。">
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#211a15">
-<title>普蘭达 · 德国餐厅｜空间方案</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=scenes">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#eee9de">
+  <title>普蘭达 · 德国餐厅 | 空间导览</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">{"imports":{"three":"./vendor/build/three.module.min.js"}}</script>
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
-<header class="top"><a class="brand" href="#">普蘭达 <span>德国餐厅</span></a><nav aria-label="主导航"><a href="#gallery">效果图</a><a href="#plans">平面图</a><a href="#model">三维模型</a></nav></header>
-<main>
-<section class="hero" aria-labelledby="title"><img src="page-07.jpg" alt="普蘭达德国餐厅正门效果图" fetchpriority="high"><div class="intro"><p>空间设计方案</p><h1 id="title">普蘭达<span>德国餐厅</span></h1><a class="cta" href="#gallery">浏览效果图</a><a class="secondary" href="#model">查看三维模型</a></div></section>
-<section class="section" id="gallery"><div class="heading"><h2>效果图</h2><div class="filters" aria-label="筛选效果图"><button data-filter="all" aria-pressed="true">全部</button><button data-filter="outside" aria-pressed="false">门头与外摆</button><button data-filter="inside" aria-pressed="false">室内</button></div></div><div class="gallery" id="render-list"></div></section>
-<section class="section" id="plans"><div class="heading"><h2>平面图</h2><a class="outline" href="design.pdf" target="_blank" rel="noopener">打开完整 PDF</a></div><div class="gallery plans" id="plan-list"></div></section>
-<section class="section" id="model"><div class="heading"><h2>三维模型</h2></div><div id="viewer" class="viewer"><img class="poster" src="page-08.jpg" loading="lazy" alt=""><div id="model-start" class="model-start"><button id="start" class="cta" type="button">进入三维浏览</button><p id="model-message" role="status"></p></div><label id="view-picker" class="view-picker" hidden><span>场景视角</span><select id="saved-view"></select></label><div id="model-tools" class="model-tools" hidden><button id="reset" type="button">复位视角</button><button id="top-view" type="button">俯视</button><button id="scope" type="button">全场模型</button><button id="full" type="button">全屏</button></div></div><p id="model-help" class="help">拖动旋转，滚轮缩放，右键拖动平移。手机上可双指缩放和平移。</p></section>
-</main>
-<footer><span>普蘭达 · 德国餐厅</span><a href="design.pdf" target="_blank" rel="noopener">完整方案 PDF</a></footer>
-<dialog id="lightbox" aria-label="查看方案大图"><div class="lightbar"><span id="caption"></span><div><button id="zoom" type="button" aria-pressed="false">放大</button><button id="close" type="button">关闭</button></div></div><div id="stage"><img id="large" alt=""></div><div class="lightbar controls"><button id="prev" type="button">上一张</button><span id="counter" aria-live="polite"></span><button id="next" type="button">下一张</button></div></dialog>
-<script type="module" src="app.js?v=black-cut"></script>
+  <header class="masthead">
+    <div class="identity"><span>普蘭达 <b>·</b> 德国餐厅<small>P’LAND GERMAN BISTRO</small></span></div>
+    <a class="pdf" href="./assets/proposal.pdf" target="_blank" rel="noopener">完整方案 <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <header class="intro">
+      <h1>空间导览</h1>
+      <nav class="modes" aria-label="展示方式">
+        <button type="button" data-mode="model" aria-pressed="true">三维模型</button>
+        <button type="button" data-mode="plan" aria-pressed="false">平面图</button>
+        <button type="button" data-mode="render" aria-pressed="false">效果图</button>
+      </nav>
+    </header>
+    <div class="workspace">
+      <section class="stage" aria-label="项目视图">
+        <div id="images" class="images" hidden>
+          <button id="zoom" class="image-button" type="button" aria-label="放大当前图"><img id="image" alt=""></button>
+          <div id="hotspots" class="hotspots" hidden></div>
+        </div>
+        <div id="model" class="model"></div>
+        <div id="model-status" class="model-status" role="status">正在载入三维模型…</div>
+        <ul id="hover-materials" aria-label="悬停空间材质" hidden></ul>
+        <div id="model-tools" class="model-tools" hidden>
+          <label>模型视角<select id="views"></select></label>
+          <button id="reset" type="button">复位视角</button>
+          <button id="curtain" type="button" aria-pressed="false" hidden>开合窗帘</button>
+        </div>
+        <div class="stage-footer">
+          <div id="caption" aria-live="polite"></div>
+          <button id="space-gallery" type="button" hidden>看效果图 ↗</button>
+          <div id="paging" class="paging">
+            <button id="previous" type="button" aria-label="上一张">←</button>
+            <span id="counter"></span>
+            <button id="next" type="button" aria-label="下一张">→</button>
+          </div>
+        </div>
+      </section>
+      <aside class="directory" aria-label="空间目录">
+        <h2>空间</h2>
+        <section class="details" aria-live="polite">
+          <h3 id="detail-title"></h3>
+          <p id="detail-note"></p>
+          <ul id="materials" aria-label="效果图材质与配色参考"></ul>
+          <button id="export-palette" type="button" hidden>导出发布色卡</button>
+        </section>
+        <section id="side-gallery" class="side-gallery" aria-label="空间效果图" hidden>
+          <button id="side-zoom" type="button" aria-label="放大空间效果图"><img id="side-image" alt=""></button>
+          <div class="side-controls">
+            <button id="side-prev" type="button" aria-label="上一张空间效果图">←</button>
+            <span id="side-caption" aria-live="polite"></span>
+            <button id="side-next" type="button" aria-label="下一张空间效果图">→</button>
+          </div>
+        </section>
+        <nav id="spaces" aria-label="选择空间"></nav>
+      </aside>
+    </div>
+  </main>
+  <dialog id="lightbox" aria-label="图片放大预览">
+    <button id="close" type="button" aria-label="关闭预览">×</button>
+    <img id="large-image" alt="">
+    <div class="lightbox-nav"><button id="large-prev" type="button">← 上一张</button><button id="large-next" type="button">下一张 →</button></div>
+  </dialog>
 </body>
 </html>
-
-
