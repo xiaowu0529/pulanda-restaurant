@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/examples/jsm/controls/OrbitControls.js';
 import { buildFurniture } from './furniture.js';
+import { defaultTables,tablePosition } from './layout.js';
 import { rectPlanes, sectionCap, sectionEdges } from './section.js';
 
 const modelUrl = name => new URL('./model/' + name, import.meta.url);
@@ -12,10 +13,10 @@ async function getFile(name) {
   return response;
 }
 
-export async function createTour(mount, onSpace, onHover, onBack) {
+export async function createTour(mount, onSpace, onHover, onBack, tables=defaultTables, editor) {
   const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
   try {
-    return await loadTour(mount, onSpace, onHover, onBack, renderer);
+    return await loadTour(mount, onSpace, onHover, onBack, renderer, tables, editor);
   } catch (error) {
     renderer.dispose();
     renderer.domElement.remove();
@@ -23,7 +24,7 @@ export async function createTour(mount, onSpace, onHover, onBack) {
   }
 }
 
-async function loadTour(mount, onSpace, onHover, onBack, renderer) {
+async function loadTour(mount, onSpace, onHover, onBack, renderer, tables, editor) {
   const manifest = await (await getFile('manifest.json')).json();
   const chunks = await Promise.all(Array.from({length:manifest.chunks}, async (_, i) => {
     const response = await getFile('geometry-' + String(i).padStart(2,'0') + '.bin.gz');
@@ -104,7 +105,7 @@ async function loadTour(mount, onSpace, onHover, onBack, renderer) {
   root.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(root);
   if (bounds.isEmpty()) throw new Error('模型没有可显示的几何');
-  const furniture = buildFurniture();
+  const furniture = buildFurniture(tables);
   root.add(furniture);
   furniture.updateWorldMatrix(true,true);
   const center = bounds.getCenter(new THREE.Vector3());
@@ -195,7 +196,7 @@ async function loadTour(mount, onSpace, onHover, onBack, renderer) {
     planes = view.rootPlanes.map(([x,y,z,d]) => new THREE.Plane(fromSketchUp([x,y,z]),d));
     const limits = region ? rectPlanes(region.region) : index < 0 ? overviewPlanes : [];
     planes.push(...limits);
-    clay.value = index < 0 && !region ? 1 : 0;
+    clay.value = index < 0 && !region && !editor ? 1 : 0;
     for (const cap of activeCaps) cap.visible=false;
     const capPlanes=region ? planes : planes.slice(0,view.rootPlanes.length);
     activeCaps=capPlanes.map(plane=>{
@@ -211,7 +212,7 @@ async function loadTour(mount, onSpace, onHover, onBack, renderer) {
       return cap;
     });
     backEdge.value=region && region.number!=='02' ? -region.region[2] : 1e6;
-    outlines.visible = index < 0 && !region;
+    outlines.visible = index < 0 && !region && !editor;
     outlines.material.clippingPlanes = planes;
     for (const material of surfaceMaterials) material.clippingPlanes = planes;
     let eye;
@@ -268,7 +269,7 @@ async function loadTour(mount, onSpace, onHover, onBack, renderer) {
   const canvas = renderer.domElement;
   const pickable = visibleMeshes.map(([mesh])=>mesh);
   function pick(event) {
-    if (currentRegion || currentView >= 0) return null;
+    if (editor || currentRegion || currentView >= 0) return null;
     const hit = hitAt(event);
     if (!hit) return null;
     return [...pins.keys()].find(({region:[left,right,back,front]})=>
@@ -284,6 +285,44 @@ async function loadTour(mount, onSpace, onHover, onBack, renderer) {
   canvas.addEventListener('dblclick',event=>{if(currentRegion && !hitAt(event,true)) onBack()});
   let start = null;
   canvas.addEventListener('pointerdown',event=>{if(event.isPrimary) start=[event.clientX,event.clientY]},true);
+  if(editor){
+    const floor=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+    const point=new THREE.Vector3();
+    const records=new Map(tables.map(table=>[table.id,{...table,originalX:table.x,originalY:table.y}]));
+    let drag;
+    canvas.addEventListener('pointerdown',event=>{
+      if(event.button!==0 || !event.isPrimary)return;
+      hitAt(event);
+      const hit=ray.intersectObjects(furniture.children,false).find(({object,instanceId,point})=>
+        object.userData.tableIds[instanceId] && planes.every(plane=>plane.distanceToPoint(point)>=-.01));
+      const id=hit?.object.userData.tableIds[hit.instanceId];
+      if(!id || !ray.ray.intersectPlane(floor,point))return;
+      const table=records.get(id);
+      drag={table,offsetX:table.x-point.x,offsetY:table.y+point.z};
+      editor.select(id);
+      controls.enabled=false;
+      canvas.setPointerCapture(event.pointerId);
+      event.stopImmediatePropagation();
+    },true);
+    canvas.addEventListener('pointermove',event=>{
+      if(!drag)return;
+      hitAt(event);
+      if(!ray.ray.intersectPlane(floor,point))return;
+      const {table,offsetX,offsetY}=drag;
+      Object.assign(table,tablePosition(table,point.x+offsetX,-point.z+offsetY));
+      furniture.userData.moveTable(table.id,table.x-table.originalX,table.y-table.originalY);
+      repaint();
+      event.stopImmediatePropagation();
+    },true);
+    function finish(){
+      if(!drag)return;
+      const {id,x,y}=drag.table;
+      controls.enabled=true;drag=null;
+      editor.move(id,x,y);
+    }
+    canvas.addEventListener('pointerup',finish);
+    canvas.addEventListener('lostpointercapture',finish);
+  }
   canvas.addEventListener('pointercancel',()=>{start=null});
   canvas.addEventListener('pointermove',event=>{
     if (event.pointerType!=='mouse') return;
@@ -325,7 +364,7 @@ async function loadTour(mount, onSpace, onHover, onBack, renderer) {
     if (animating || changed || curtainMoving || breeze) repaint();
     for (const [space, {button,point}] of pins) {
       const screen = point.clone().project(camera);
-      button.hidden = currentView >= 0 || Boolean(currentRegion) || Math.abs(screen.x) > .94 || Math.abs(screen.y) > .94 || screen.z > 1 || screen.z < -1;
+      button.hidden = Boolean(editor) || currentView >= 0 || Boolean(currentRegion) || Math.abs(screen.x) > .94 || Math.abs(screen.y) > .94 || screen.z > 1 || screen.z < -1;
       if (button.hidden) continue;
       button.style.left = ((screen.x + 1) * 50) + '%';
       button.style.top = ((1 - screen.y) * 50) + '%';

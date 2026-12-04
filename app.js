@@ -1,4 +1,31 @@
 import { project } from './project.js';
+import { draftKey,isLocal,validConfig,pictureURL } from './layout.js';
+
+let config;
+const draft=isLocal && new URLSearchParams(location.search).has('draft');
+const layoutEditing=draft && new URLSearchParams(location.search).has('layout') && parent!==window;
+try {
+  const input=draft ? JSON.parse(localStorage.getItem(draftKey) || 'null') : await fetch('./client-project.json').then(r=>r.ok?r.json():null);
+  if(input) config=validConfig(input);
+} catch {}
+if(config){
+  if(config.title?.trim()) document.getElementById('brand-name').textContent=config.title;
+  if(config.subtitle!==undefined) document.getElementById('brand-subtitle').textContent=config.subtitle;
+  for(const space of project.spaces){
+    const value=config.spaces[space.number];
+    if(value?.title?.trim()) space.title=value.title;
+    if(value?.note!==undefined) space.note=value.note;
+    if(value?.pictures) space.pictures=value.pictures;
+  }
+  if(Object.values(config.spaces).some(space=>space.pictures)){
+    const known=new Set();
+    project.pictures=project.spaces.flatMap(space=>space.pictures).filter(picture=>{
+      const key=pictureURL(picture);
+      if(known.has(key))return false;
+      known.add(key);return true;
+    });
+  }
+}
 
 const get = id => document.getElementById(id);
 const stage = document.querySelector('.stage');
@@ -26,6 +53,7 @@ for (const space of project.spaces) {
     const entry=paletteOverrides[space.number]?.[index];
     return typeof entry?.[0]==='string' && /^#[\da-f]{6}$/i.test(entry?.[1]) ? entry : [name,color];
   });
+  if(config?.spaces[space.number]?.materials) space.materials=config.spaces[space.number].materials;
 }
 const overviewHint = matchMedia('(hover: none)').matches
   ? '点选空间 · 拖动旋转 · 双指缩放'
@@ -146,15 +174,15 @@ function update() {
   get('model-tools').hidden = !modelMode || !tour;
   get('model-status').hidden = !modelMode || Boolean(tour);
   get('paging').hidden = mode !== 'render' || selection.pictures.length < 2;
-  get('space-gallery').hidden = !modelMode || selection === all;
-  get('side-gallery').hidden = !isolate;
+  get('space-gallery').hidden = !modelMode || selection === all || !selection.pictures.length;
+  get('side-gallery').hidden = !isolate || !selection.pictures.length;
   get('curtain').hidden = !isolate || selection.number !== '05';
   get('reset').textContent = isolate ? '返回全店' : '复位视角';
   if (modelMode) {
     get('caption').textContent = selection === all ? overviewHint : selection.title;
-    if (isolate) {
+    if (isolate && selection.pictures.length) {
       const current=currentPicture();
-      get('side-image').src='./assets/'+current.file;
+      get('side-image').src=pictureURL(current);
       get('side-image').alt=current.title;
       get('side-caption').textContent=current.title+' · '+(pictureIndex+1)+' / '+selection.pictures.length;
     }
@@ -162,7 +190,9 @@ function update() {
     return;
   }
   const current = currentPicture();
-  image.src = './assets/' + current.file;
+  get('zoom').hidden=!current;
+  if(!current){get('caption').textContent='暂无效果图';return;}
+  image.src = pictureURL(current);
   image.alt = current.title;
   get('caption').textContent = current.title;
   get('counter').textContent = (pictureIndex + 1) + ' / ' + selection.pictures.length;
@@ -171,7 +201,8 @@ function update() {
 
 function fillLightbox() {
   const current = currentPicture();
-  get('large-image').src = './assets/' + current.file;
+  if(!current)return;
+  get('large-image').src = pictureURL(current);
   get('large-image').alt = current.title;
   const single = mode === 'plan' || selection.pictures.length < 2;
   get('large-prev').hidden = single;
@@ -211,7 +242,12 @@ async function loadModel() {
   if (tourRequest) return;
   const status = get('model-status');
   status.textContent = '正在载入 SketchUp 模型…';
-  tourRequest = import('./model.js').then(module=>module.createTour(get('model'),select,showHover,()=>select(all)));
+  const send=(event,data)=>parent.postMessage({kind:'pulanda-layout',event,...data},location.origin);
+  const editor=layoutEditing ? {
+    select:id=>{get('delete-3d').hidden=false;get('delete-3d').onclick=()=>send('delete',{id});},
+    move:(id,x,y)=>send('move',{id,x,y})
+  } : null;
+  tourRequest = import('./model.js').then(module=>module.createTour(get('model'),select,showHover,()=>select(all),config?.tables,editor));
   try {
     tour = await tourRequest;
     const views = get('views');

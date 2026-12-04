@@ -18,7 +18,7 @@ export const project = {
       note:'独立外摆区与入口隔通道相望。长条座区沿廊道展开，种植槽和木格构围合就餐空间。',materials:[['木饰面','#9b7150'],['红棕色座面','#914941'],['绿植','#4d5a3d']]},
     {number:'03',title:'主餐区',plan:[66.0,61.5],position:[520,449,48],region:[322,728,255,600],viewDistance:620,pictures:[diningFront,diningWall,diningBack],
       note:'主餐区以独立餐桌和沿墙座席组织。暖色吊灯、主题墙与蓝色座椅形成室内主要视觉层次。',materials:[['木色家具','#a27a54'],['蓝色座面','#36516e'],['灰色地面','#68635e']]},
-    {number:'04',title:'吧台与明档',plan:[51.0,42.5],position:[355,700,52],region:[210,490,600,797],pictures:[diningFront,diningBack],
+    {number:'04',title:'吧台与明档',plan:[51.0,42.5],position:[355,700,52],region:[210,490,567,797],pictures:[diningFront,diningBack],
       note:'从主餐区可看到蓝色档口上楣与开放的出餐界面。平面热点标示入口侧吧台。',materials:[['蓝色档口饰面','#28456a'],['红棕墙砖','#81463a']]},
     {number:'05',title:'卡座',plan:[43.5,62.4],position:[268,449,57],region:[210,322,285,600],pictures:[booths,diningBack],
       note:'沿墙卡座以帘布和木饰面划分就餐空间，暖光照亮背墙与座席。',materials:[['木色饰面','#997550'],['暖棕帘布','#8d6e4c'],['红棕色座面','#7b4239']]}

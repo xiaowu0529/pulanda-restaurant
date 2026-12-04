@@ -13,7 +13,7 @@
 </head>
 <body>
   <header class="masthead">
-    <div class="identity"><span>普蘭达 <b>·</b> 德国餐厅<small>P’LAND GERMAN BISTRO</small></span></div>
+    <div class="identity"><span><span id="brand-name">普蘭达 <b>·</b> 德国餐厅</span><small id="brand-subtitle">P’LAND GERMAN BISTRO</small></span></div>
     <a class="pdf" href="./assets/proposal.pdf" target="_blank" rel="noopener">完整方案 <span aria-hidden="true">↗</span></a>
   </header>
   <main>
@@ -38,6 +38,7 @@
           <label>模型视角<select id="views"></select></label>
           <button id="reset" type="button">复位视角</button>
           <button id="curtain" type="button" aria-pressed="false" hidden>开合窗帘</button>
+          <button id="delete-3d" type="button" hidden>删除选中餐桌</button>
         </div>
         <div class="stage-footer">
           <div id="caption" aria-live="polite"></div>
